@@ -1,0 +1,87 @@
+_schema-version: "3.3.0"
+ID: spring-btp-scaffold
+version: 1.0.0
+description: Spring Boot document processing scaffold for SAP BTP
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  - name: spring-btp-scaffold-srv
+    type: java
+    path: .
+    parameters:
+      buildpack: java_buildpack
+      memory: 1024M
+      disk-quota: 1024M
+      instances: 1
+    properties:
+      SPRING_PROFILES_ACTIVE: cloud
+      JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ } }'
+    build-parameters:
+      builder: custom
+      commands:
+        - mvn clean package -DskipTests
+      build-result: target/spring-btp-scaffold-1.0.0-SNAPSHOT.jar
+    requires:
+      - name: spring-btp-scaffold-hana
+      - name: spring-btp-scaffold-xsuaa
+      - name: spring-btp-scaffold-destination
+      - name: spring-btp-scaffold-connectivity
+      - name: spring-btp-scaffold-objectstore
+      - name: spring-btp-scaffold-malware-scanning
+      - name: spring-btp-scaffold-document-ai
+      - name: spring-btp-scaffold-credstore
+      - name: spring-btp-scaffold-jobscheduler
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+
+resources:
+  - name: spring-btp-scaffold-hana
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: hana
+      service-plan: schema
+  - name: spring-btp-scaffold-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+  - name: spring-btp-scaffold-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+  - name: spring-btp-scaffold-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
+  - name: spring-btp-scaffold-objectstore
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: objectstore
+      service-plan: s3-standard
+  - name: spring-btp-scaffold-malware-scanning
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: malware-scanning
+      service-plan: standard
+  - name: spring-btp-scaffold-document-ai
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: sap-document-information-extraction
+      service-plan: default
+  - name: spring-btp-scaffold-credstore
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: credstore
+      service-plan: standard
+  - name: spring-btp-scaffold-jobscheduler
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: jobscheduler
+      service-plan: default

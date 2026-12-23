@@ -1,0 +1,20 @@
+applications:
+  - name: spring-btp-scaffold
+    path: target/spring-btp-scaffold-1.0.0-SNAPSHOT.jar
+    memory: 1024M
+    instances: 1
+    buildpacks:
+      - java_buildpack
+    env:
+      SPRING_PROFILES_ACTIVE: cloud
+      JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ } }'
+    services:
+      - spring-btp-scaffold-hana
+      - spring-btp-scaffold-xsuaa
+      - spring-btp-scaffold-destination
+      - spring-btp-scaffold-connectivity
+      - spring-btp-scaffold-objectstore
+      - spring-btp-scaffold-malware-scanning
+      - spring-btp-scaffold-document-ai
+      - spring-btp-scaffold-credstore
+      - spring-btp-scaffold-jobscheduler

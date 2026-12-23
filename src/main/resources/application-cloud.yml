@@ -1,0 +1,17 @@
+spring:
+  jpa:
+    # HANA Cloud is column-store by default; Hibernate schema update is used for the scaffold.
+    # Production teams replacing ddl-auto with migrations should switch to HANA user-schema
+    # deployment or Flyway/Liquibase managed DDL.
+    database-platform: org.hibernate.dialect.HANAColumnStoreDialect
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.HANAColumnStoreDialect
+
+logging:
+  level:
+    root: INFO
+    com.example.btp.scaffold: INFO
+    com.sap.cloud.sdk: INFO

@@ -1,0 +1,89 @@
+{
+  "xsappname": "spring-btp-scaffold",
+  "tenant-mode": "dedicated",
+  "description": "Document processing pipeline scaffold for SAP BTP",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.DocumentRead",
+      "description": "Read parsed documents and job status"
+    },
+    {
+      "name": "$XSAPPNAME.DocumentWrite",
+      "description": "Trigger and retry document processing jobs"
+    },
+    {
+      "name": "$XSAPPNAME.DocumentAdmin",
+      "description": "Register schedules and inspect actuator endpoints"
+    },
+    {
+      "name": "$XSAPPNAME.JobScheduler",
+      "description": "Invoke the Job Scheduling Service callback endpoint"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "DocumentViewer",
+      "description": "Read parsed documents and job status",
+      "scope-references": [
+        "$XSAPPNAME.DocumentRead"
+      ]
+    },
+    {
+      "name": "DocumentOperator",
+      "description": "Trigger and retry document jobs and read results",
+      "scope-references": [
+        "$XSAPPNAME.DocumentRead",
+        "$XSAPPNAME.DocumentWrite"
+      ]
+    },
+    {
+      "name": "DocumentAdmin",
+      "description": "Manage schedules and documents",
+      "scope-references": [
+        "$XSAPPNAME.DocumentRead",
+        "$XSAPPNAME.DocumentWrite",
+        "$XSAPPNAME.DocumentAdmin"
+      ]
+    },
+    {
+      "name": "JobScheduler",
+      "description": "Technical role used by Job Scheduling Service callbacks",
+      "scope-references": [
+        "$XSAPPNAME.JobScheduler"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "Document Viewer",
+      "description": "Read parsed documents and job status",
+      "role-template-references": [
+        "$XSAPPNAME.DocumentViewer"
+      ]
+    },
+    {
+      "name": "Document Operator",
+      "description": "Trigger and retry document jobs and read results",
+      "role-template-references": [
+        "$XSAPPNAME.DocumentOperator"
+      ]
+    },
+    {
+      "name": "Document Administrator",
+      "description": "Manage schedules and documents",
+      "role-template-references": [
+        "$XSAPPNAME.DocumentAdmin"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "credential-types": [
+      "binding-secret",
+      "x509"
+    ],
+    "redirect-uris": [
+      "http://localhost:8080/login/callback",
+      "https://*.cfapps.*.hana.ondemand.com/login/callback"
+    ]
+  }
+}

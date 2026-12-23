@@ -1,0 +1,114 @@
+spring:
+  application:
+    name: spring-btp-scaffold
+  profiles:
+    # Local is the default so `mvn spring-boot:run` works with zero BTP setup.
+    # On BTP set SPRING_PROFILES_ACTIVE=cloud.
+    default: local
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: Document processing pipeline on SAP BTP
+    version: 1.0.0
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+btp:
+  destination:
+    customer-api: ${BTP_DESTINATION_CUSTOMER_API:CUSTOMER_API}
+    erp-archive: ${BTP_DESTINATION_ERP_ARCHIVE:SAP_ERP_ARCHIVE}
+  services:
+    # Optional binding instance names. Blank = first binding matching the service label.
+    malware-scanning-instance-name: ${BTP_MALWARE_SCANNING_INSTANCE:}
+    object-store-instance-name: ${BTP_OBJECT_STORE_INSTANCE:}
+    document-ai-instance-name: ${BTP_DOCUMENT_AI_INSTANCE:}
+    credential-store-instance-name: ${BTP_CREDENTIAL_STORE_INSTANCE:}
+    job-scheduler-instance-name: ${BTP_JOB_SCHEDULER_INSTANCE:}
+    ai-core-instance-name: ${BTP_AI_CORE_INSTANCE:}
+  customer-api:
+    document-path: /documents/{documentId}/content
+  malware-scanning:
+    api-path: /scan
+  document-ai:
+    api-path: /document/jobs
+    schema-id: ${BTP_DOCUMENT_AI_SCHEMA_ID:}
+    options: '{"clientId":"default","documentType":"invoice"}'
+    poll-interval-millis: 2000
+    max-poll-attempts: 30
+  ai-core:
+    # Blank disables the LLM fallback; set the deployment id to enable it.
+    deployment-id: ${BTP_AI_CORE_DEPLOYMENT_ID:}
+    resource-group: ${BTP_AI_CORE_RESOURCE_GROUP:default}
+    api-url: ${BTP_AI_CORE_API_URL:}
+    model: gpt-4o
+  credential-store:
+    api-path: /api/v1/credentials
+    graph-credential-name: ${BTP_GRAPH_CREDENTIAL_NAME:graph-api}
+  graph:
+    scope: https://graph.microsoft.com/.default
+    token-url: https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token
+    send-mail-url: https://graph.microsoft.com/v1.0/users/{sender}/sendMail
+    sender: ${BTP_GRAPH_SENDER:}
+  erp:
+    archive-path: /api/documents/archive
+  job-scheduler:
+    callback-base-url: ${BTP_CALLBACK_BASE_URL:}
+    time-zone: UTC
+  notification:
+    default-recipient: ${BTP_NOTIFICATION_RECIPIENT:}
+  datasource:
+    hana-instance-name: ${BTP_HANA_INSTANCE:}
+    maximum-pool-size: 30
+    minimum-idle: 5
+    connection-timeout-millis: 30000
+    idle-timeout-millis: 600000
+    max-lifetime-millis: 1800000
+    leak-detection-threshold-millis: 300000
+  cors:
+    allowed-origins: ${BTP_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
