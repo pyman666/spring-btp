@@ -3,7 +3,6 @@ package com.example.btp.scaffold.business.repository;
 import com.example.btp.scaffold.business.entity.DocumentJobEntity;
 import com.example.btp.scaffold.business.entity.JobStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,8 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.Instant;
 import java.util.Optional;
 
-public interface DocumentJobRepository
-        extends JpaRepository<DocumentJobEntity, Long>, JpaSpecificationExecutor<DocumentJobEntity> {
+public interface DocumentJobRepository extends JpaRepository<DocumentJobEntity, Long> {
 
     /** One job per source document (enforced by a unique constraint); triggers are idempotent. */
     Optional<DocumentJobEntity> findBySourceDocumentId(String sourceDocumentId);

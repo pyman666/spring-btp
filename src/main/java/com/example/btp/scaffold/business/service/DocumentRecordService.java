@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.Optional;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -52,6 +54,11 @@ public class DocumentRecordService {
         entity.setParserProvider(result.parserProvider());
         entity.setRawJson(writeRawJson(result));
         return repository.save(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<DocumentRecordEntity> find(Long id) {
+        return id == null ? Optional.empty() : repository.findById(id);
     }
 
     @Transactional

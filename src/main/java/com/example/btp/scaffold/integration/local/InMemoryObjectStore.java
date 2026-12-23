@@ -31,10 +31,6 @@ public class InMemoryObjectStore implements ObjectStore {
         return entries.containsKey(key);
     }
 
-    public int size() {
-        return entries.size();
-    }
-
     private record Entry(byte[] content, String contentType) {
     }
 }

@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DestinationAccessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.HttpClientAccessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.HttpDestination;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -30,15 +31,11 @@ import java.net.URI;
 @Slf4j
 @Component
 @Profile("!local")
+@RequiredArgsConstructor
 public class DestinationErpArchiveClient implements ErpArchiveClient {
 
     private final BtpProperties properties;
     private final ObjectMapper objectMapper;
-
-    public DestinationErpArchiveClient(BtpProperties properties, ObjectMapper objectMapper) {
-        this.properties = properties;
-        this.objectMapper = objectMapper;
-    }
 
     @Override
     public String archive(byte[] content, String sourceDocumentId, String fileName) {

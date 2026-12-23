@@ -1,11 +1,13 @@
 package com.example.btp.scaffold.config;
 
 import com.sap.cloud.security.spring.config.IdentityServicesPropertySourceFactory;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.convert.converter.Converter;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -33,7 +35,10 @@ import java.util.List;
 @EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)
 @Profile("!local")
 @PropertySource(factory = IdentityServicesPropertySourceFactory.class, ignoreResourceNotFound = true, value = {""})
+@RequiredArgsConstructor
 public class CloudSecurityConfig {
+
+    private final Environment environment;
 
     @Bean
     public SecurityFilterChain cloudSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -81,14 +86,22 @@ public class CloudSecurityConfig {
         if (scp != null) {
             scopes.addAll(scp);
         }
+        String xsappname = environment.getProperty("sap.security.services.xsuaa.xsappname", "");
         for (String scope : scopes) {
-            int lastDot = scope.lastIndexOf('.');
-            authorities.add(new SimpleGrantedAuthority(lastDot >= 0 ? scope.substring(lastDot + 1) : scope));
+            authorities.add(new SimpleGrantedAuthority(scopeAuthority(scope, xsappname)));
         }
         List<String> groups = jwt.getClaimAsStringList("groups");
         if (groups != null) {
             groups.forEach(group -> authorities.add(new SimpleGrantedAuthority(group.replace("IASAUTHZ_", ""))));
         }
         return authorities;
+    }
+
+    private static String scopeAuthority(String scope, String xsappname) {
+        if (xsappname != null && !xsappname.isBlank() && scope.startsWith(xsappname + ".")) {
+            return scope.substring(xsappname.length() + 1);
+        }
+        int lastDot = scope.lastIndexOf('.');
+        return lastDot >= 0 ? scope.substring(lastDot + 1) : scope;
     }
 }

@@ -8,6 +8,7 @@ import com.example.btp.scaffold.integration.btp.CredentialUtils;
 import com.example.btp.scaffold.integration.btp.OAuthTokenClient;
 import com.example.btp.scaffold.integration.btp.ServiceBinding;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
@@ -27,6 +28,7 @@ import java.util.Map;
 @Slf4j
 @Component
 @Profile("!local")
+@RequiredArgsConstructor
 public class JobSchedulerRestClient implements JobSchedulerClient {
 
     private final BtpBindings bindings;
@@ -34,18 +36,6 @@ public class JobSchedulerRestClient implements JobSchedulerClient {
     private final OAuthTokenClient tokenClient;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
-
-    public JobSchedulerRestClient(BtpBindings bindings,
-                                  BtpProperties properties,
-                                  OAuthTokenClient tokenClient,
-                                  ObjectMapper objectMapper,
-                                  RestClient.Builder restClientBuilder) {
-        this.bindings = bindings;
-        this.properties = properties;
-        this.tokenClient = tokenClient;
-        this.objectMapper = objectMapper;
-        this.restClient = restClientBuilder.build();
-    }
 
     @Override
     public void register(ScheduledJobDefinition definition) {
@@ -67,7 +57,7 @@ public class JobSchedulerRestClient implements JobSchedulerClient {
         Map<String, Object> schedule = new LinkedHashMap<>();
         schedule.put("cron", definition.cron());
         schedule.put("timezone", definition.timezone());
-        schedule.put("active", true);
+        schedule.put("active", definition.active());
 
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("name", definition.name());

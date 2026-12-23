@@ -75,6 +75,8 @@ public class DocumentJobService {
         if (key != null) {
             Optional<Long> mappedJobId = idempotencyService.findResourceId(key);
             if (mappedJobId.isPresent()) {
+                log.info("Idempotency-Key '{}' already maps to job {}; returning the existing job", key,
+                        mappedJobId.get());
                 return get(mappedJobId.get());
             }
         }

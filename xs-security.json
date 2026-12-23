@@ -83,7 +83,7 @@
     ],
     "redirect-uris": [
       "http://localhost:8080/login/callback",
-      "https://*.cfapps.*.hana.ondemand.com/login/callback"
+      "https://*.hana.ondemand.com/login/callback"
     ]
   }
 }

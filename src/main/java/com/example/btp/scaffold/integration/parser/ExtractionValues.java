@@ -10,7 +10,6 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -188,7 +187,4 @@ final class ExtractionValues {
         }
     }
 
-    static String normalizeProvider(String provider) {
-        return provider == null ? "" : provider.toLowerCase(Locale.ROOT);
-    }
 }

@@ -44,7 +44,7 @@ public final class CredentialUtils {
     public static OAuthEndpoint oauthEndpoint(Map<String, Object> credentials, String scope) {
         Map<String, Object> uaa = nested(credentials, "uaa");
         Map<String, Object> source = uaa.isEmpty() ? credentials : uaa;
-        String authBase = text(source, "url", "token_service_url", "tokenServiceUrl", "auth_url");
+        String authBase = text(source, "url", "oauth_token_url", "token_service_url", "tokenServiceUrl", "auth_url");
         if (authBase == null && uaa.isEmpty()) {
             authBase = text(credentials, "token_service_url");
         }

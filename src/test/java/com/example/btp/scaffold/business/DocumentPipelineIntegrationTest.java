@@ -8,6 +8,8 @@ import com.example.btp.scaffold.business.model.TriggerDocumentRequest;
 import com.example.btp.scaffold.business.repository.DocumentJobRepository;
 import com.example.btp.scaffold.business.repository.DocumentRecordRepository;
 import com.example.btp.scaffold.business.service.DocumentJobService;
+import com.example.btp.scaffold.integration.archive.ErpArchiveClient;
+import com.example.btp.scaffold.integration.local.StubErpArchiveClient;
 import com.example.btp.scaffold.integration.local.StubMailNotifier;
 import com.example.btp.scaffold.integration.mail.MailNotifier;
 import com.example.btp.scaffold.integration.storage.ObjectStore;
@@ -44,6 +46,9 @@ class DocumentPipelineIntegrationTest {
 
     @Autowired
     private MailNotifier mailNotifier;
+
+    @Autowired
+    private ErpArchiveClient erpArchiveClient;
 
     @Test
     void runsFullPipelineAndPersistsResults() throws Exception {
@@ -131,6 +136,36 @@ class DocumentPipelineIntegrationTest {
         assertThat(completed.getAttempts()).isEqualTo(2);
         assertThat(completed.getErrorMessage()).isNull();
         assertThat(recordRepository.findBySourceDocumentId("INV-MALWARE-1")).isPresent();
+    }
+
+    @Test
+    void retryResumesAfterArchiveAndNotificationWithoutDuplicatingSideEffects() throws Exception {
+        DocumentJobView job = jobService.trigger(
+                new TriggerDocumentRequest("INV-RESUME-1", "resume.pdf", "ops@example.com"));
+        DocumentJobEntity completed = awaitTerminal(job.id());
+
+        assertThat(completed.getStatus()).isEqualTo(JobStatus.COMPLETED);
+        assertThat(completed.getArchiveUrl()).isNotBlank();
+        assertThat(completed.getNotified()).isTrue();
+
+        StubErpArchiveClient erp = (StubErpArchiveClient) erpArchiveClient;
+        StubMailNotifier notifier = (StubMailNotifier) mailNotifier;
+        int archiveCalls = erp.archiveCalls();
+        int mailCount = notifier.sentMails().size();
+
+        // Simulate a failure after archiving and notification; the retry must resume, not repeat them.
+        completed.setStatus(JobStatus.FAILED);
+        completed.setErrorMessage("simulated failure after archiving");
+        jobRepository.save(completed);
+
+        DocumentJobView retried = jobService.retry(job.id());
+        assertThat(retried.status()).isEqualTo(JobStatus.PENDING);
+
+        DocumentJobEntity resumed = awaitTerminal(job.id());
+        assertThat(resumed.getStatus()).isEqualTo(JobStatus.COMPLETED);
+        assertThat(resumed.getAttempts()).isEqualTo(2);
+        assertThat(erp.archiveCalls()).isEqualTo(archiveCalls);
+        assertThat(notifier.sentMails()).hasSize(mailCount);
     }
 
     @Test

@@ -6,11 +6,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
 import java.util.LinkedHashMap;
@@ -52,10 +58,42 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(detail);
     }
 
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class})
     public ResponseEntity<ProblemDetail> handleBadRequest(Exception ex) {
         return problem(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED.name(),
                 ErrorCode.VALIDATION_FAILED.getDefaultMessage(), "Malformed request");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ProblemDetail> handleNotFound(NoResourceFoundException ex) {
+        return problem(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND.name(),
+                ErrorCode.NOT_FOUND.getDefaultMessage(), "No endpoint for " + ex.getResourcePath());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ProblemDetail> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
+        return problem(HttpStatus.METHOD_NOT_ALLOWED, ErrorCode.METHOD_NOT_ALLOWED.name(),
+                ErrorCode.METHOD_NOT_ALLOWED.getDefaultMessage(), "Method " + ex.getMethod() + " is not supported");
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ProblemDetail> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException ex) {
+        return problem(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ErrorCode.UNSUPPORTED_MEDIA_TYPE.name(),
+                ErrorCode.UNSUPPORTED_MEDIA_TYPE.getDefaultMessage(),
+                "Unsupported content type: " + ex.getContentType());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
+        return problem(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN.name(),
+                ErrorCode.FORBIDDEN.getDefaultMessage(), "Insufficient permissions");
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ProblemDetail> handleUnauthenticated(AuthenticationException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED.name(),
+                ErrorCode.UNAUTHORIZED.getDefaultMessage(), "Authentication is required");
     }
 
     @ExceptionHandler(Exception.class)

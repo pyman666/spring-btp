@@ -47,6 +47,9 @@ public class DocumentJobEntity {
     @Column(name = "FILE_NAME", length = 255)
     private String fileName;
 
+    @Column(name = "CONTENT_TYPE", length = 128)
+    private String contentType;
+
     @Column(name = "NOTIFY_EMAIL", length = 320)
     private String notifyEmail;
 

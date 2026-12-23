@@ -7,7 +7,7 @@ parameters:
   enable-parallel-deployments: true
 
 modules:
-  - name: spring-btp-scaffold-srv
+  - name: spring-btp-scaffold
     type: java
     path: .
     parameters:
@@ -33,6 +33,7 @@ modules:
       - name: spring-btp-scaffold-document-ai
       - name: spring-btp-scaffold-credstore
       - name: spring-btp-scaffold-jobscheduler
+      # Optional: add an existing AI Core binding here to enable the LLM fallback parser.
     provides:
       - name: srv-api
         properties:

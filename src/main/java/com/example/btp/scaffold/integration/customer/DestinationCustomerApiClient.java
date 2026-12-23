@@ -7,6 +7,7 @@ import com.example.btp.scaffold.integration.btp.CredentialUtils;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DestinationAccessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.HttpClientAccessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.HttpDestination;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
@@ -30,16 +31,13 @@ import java.util.regex.Pattern;
 @Slf4j
 @Component
 @Profile("!local")
+@RequiredArgsConstructor
 public class DestinationCustomerApiClient implements CustomerApiClient {
 
     private static final Pattern FILENAME_PATTERN =
             Pattern.compile("filename\\*?=(?:UTF-8'')?\"?([^\";]+)\"?", Pattern.CASE_INSENSITIVE);
 
     private final BtpProperties properties;
-
-    public DestinationCustomerApiClient(BtpProperties properties) {
-        this.properties = properties;
-    }
 
     @Override
     public DownloadedDocument download(String documentId) {

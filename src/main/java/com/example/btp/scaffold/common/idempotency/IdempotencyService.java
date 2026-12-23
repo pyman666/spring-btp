@@ -2,14 +2,20 @@ package com.example.btp.scaffold.common.idempotency;
 
 import com.example.btp.scaffold.common.error.BusinessException;
 import com.example.btp.scaffold.common.error.ErrorCode;
+import com.example.btp.scaffold.config.BtpProperties;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -24,6 +30,7 @@ import java.util.Optional;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class IdempotencyService {
 
     /** Standard request header; send the same value when retrying a request. */
@@ -32,13 +39,8 @@ public class IdempotencyService {
     public static final int MAX_KEY_LENGTH = 128;
 
     private final IdempotencyRecordRepository repository;
-    private final TransactionTemplate requiresNew;
-
-    public IdempotencyService(IdempotencyRecordRepository repository, PlatformTransactionManager transactionManager) {
-        this.repository = repository;
-        this.requiresNew = new TransactionTemplate(transactionManager);
-        this.requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-    }
+    private final PlatformTransactionManager transactionManager;
+    private final BtpProperties properties;
 
     /**
      * @return trimmed key, or {@code null} when the header is absent or blank
@@ -75,7 +77,7 @@ public class IdempotencyService {
             return true;
         }
         try {
-            requiresNew.executeWithoutResult(status ->
+            requiresNew().executeWithoutResult(status ->
                     repository.saveAndFlush(new IdempotencyRecordEntity(key, requestPath, resourceId)));
             return true;
         } catch (DataIntegrityViolationException ex) {
@@ -91,5 +93,26 @@ public class IdempotencyService {
      */
     public void claimInTransaction(String key, String requestPath, Long resourceId) {
         repository.saveAndFlush(new IdempotencyRecordEntity(key, requestPath, resourceId));
+    }
+
+    /** Removes expired keys so the ledger does not grow without bound. */
+    @Scheduled(cron = "${btp.idempotency.cleanup-cron:0 17 3 * * *}")
+    @Transactional
+    public void purgeExpired() {
+        int retentionDays = properties.getIdempotency().getRetentionDays();
+        if (retentionDays <= 0) {
+            return;
+        }
+        Instant cutoff = Instant.now().minus(Duration.ofDays(retentionDays));
+        long deleted = repository.deleteByCreatedAtBefore(cutoff);
+        if (deleted > 0) {
+            log.info("Purged {} idempotency records older than {}", deleted, cutoff);
+        }
+    }
+
+    private TransactionTemplate requiresNew() {
+        TransactionTemplate template = new TransactionTemplate(transactionManager);
+        template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        return template;
     }
 }

@@ -10,6 +10,7 @@ import com.example.btp.scaffold.integration.btp.OAuthTokenClient;
 import com.example.btp.scaffold.integration.btp.ServiceBinding;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -30,6 +31,7 @@ import java.util.Map;
 @Slf4j
 @Component
 @Profile("!local")
+@RequiredArgsConstructor
 public class AiCoreClient {
 
     private static final int MAX_PROMPT_CHARS = 60_000;
@@ -39,18 +41,6 @@ public class AiCoreClient {
     private final OAuthTokenClient tokenClient;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
-
-    public AiCoreClient(BtpBindings bindings,
-                        BtpProperties properties,
-                        OAuthTokenClient tokenClient,
-                        ObjectMapper objectMapper,
-                        RestClient.Builder restClientBuilder) {
-        this.bindings = bindings;
-        this.properties = properties;
-        this.tokenClient = tokenClient;
-        this.objectMapper = objectMapper;
-        this.restClient = restClientBuilder.build();
-    }
 
     public boolean isConfigured() {
         return properties.getAiCore().getDeploymentId() != null
@@ -123,9 +113,9 @@ public class AiCoreClient {
 
     private ResolvedAiCore resolveAiCore() {
         ServiceBinding binding = bindings.find(properties.getServices().getAiCoreInstanceName(),
-                        "aiaicore", "ai-core")
+                        "aicore", "aiaicore", "ai-core")
                 .orElseThrow(() -> new BusinessException(ErrorCode.BTP_BINDING_MISSING,
-                        "No aiaicore binding found in VCAP_SERVICES"));
+                        "No aicore binding found in VCAP_SERVICES"));
         Map<String, Object> credentials = binding.credentials();
         Map<String, Object> serviceUrls = CredentialUtils.nested(credentials, "serviceurls");
         String apiUrl = CredentialUtils.firstNonBlank(properties.getAiCore().getApiUrl(),

@@ -2,6 +2,7 @@ package com.example.btp.scaffold.integration.parser;
 
 import com.example.btp.scaffold.config.BtpProperties;
 import com.example.btp.scaffold.business.model.ExtractionResult;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -13,19 +14,12 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @Profile("!local")
+@RequiredArgsConstructor
 public class CloudDocumentParser implements DocumentParser {
 
     private final DocumentAiClient documentAiClient;
     private final AiCoreClient aiCoreClient;
     private final BtpProperties properties;
-
-    public CloudDocumentParser(DocumentAiClient documentAiClient,
-                               AiCoreClient aiCoreClient,
-                               BtpProperties properties) {
-        this.documentAiClient = documentAiClient;
-        this.aiCoreClient = aiCoreClient;
-        this.properties = properties;
-    }
 
     @Override
     public ExtractionResult parse(byte[] content, String fileName) {

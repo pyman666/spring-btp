@@ -14,8 +14,4 @@ public enum JobStatus {
     NOTIFYING,
     COMPLETED,
     FAILED;
-
-    public boolean isTerminal() {
-        return this == COMPLETED || this == FAILED;
-    }
 }

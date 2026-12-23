@@ -12,6 +12,7 @@ import com.example.btp.scaffold.integration.btp.ServiceBinding;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ByteArrayResource;
@@ -34,6 +35,7 @@ import java.util.Map;
 @Slf4j
 @Component
 @Profile("!local")
+@RequiredArgsConstructor
 public class DocumentAiClient {
 
     private final BtpBindings bindings;
@@ -41,18 +43,6 @@ public class DocumentAiClient {
     private final OAuthTokenClient tokenClient;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
-
-    public DocumentAiClient(BtpBindings bindings,
-                            BtpProperties properties,
-                            OAuthTokenClient tokenClient,
-                            ObjectMapper objectMapper,
-                            RestClient.Builder restClientBuilder) {
-        this.bindings = bindings;
-        this.properties = properties;
-        this.tokenClient = tokenClient;
-        this.objectMapper = objectMapper;
-        this.restClient = restClientBuilder.build();
-    }
 
     public ExtractionResult parse(byte[] content, String fileName) {
         ServiceBinding binding = bindings.find(properties.getServices().getDocumentAiInstanceName(),

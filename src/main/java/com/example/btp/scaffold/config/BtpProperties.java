@@ -3,6 +3,8 @@ package com.example.btp.scaffold.config;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.time.Duration;
+
 /**
  * All application-level knob switches. Secrets are intentionally absent:
  * service credentials always come from BTP service bindings (VCAP_SERVICES).
@@ -24,6 +26,8 @@ public class BtpProperties {
     private Notification notification = new Notification();
     private DataSourceProperties datasource = new DataSourceProperties();
     private Cors cors = new Cors();
+    private Http http = new Http();
+    private Idempotency idempotency = new Idempotency();
 
     @Data
     public static class Destination {
@@ -78,7 +82,10 @@ public class BtpProperties {
 
     @Data
     public static class CredentialStore {
-        private String apiPath = "/api/v1/credentials";
+        /** Credential Store REST path; {@code name} is sent as a query parameter. */
+        private String apiPath = "/password";
+        /** Optional {@code sapcp-credstore-namespace} header (subaccount id). */
+        private String namespace = "";
         private String graphCredentialName = "graph-api";
     }
 
@@ -111,6 +118,19 @@ public class BtpProperties {
     @Data
     public static class Cors {
         private java.util.List<String> allowedOrigins = java.util.List.of("http://localhost:5173", "http://localhost:3000");
+    }
+
+    @Data
+    public static class Http {
+        private Duration connectTimeout = Duration.ofSeconds(5);
+        private Duration readTimeout = Duration.ofSeconds(60);
+    }
+
+    @Data
+    public static class Idempotency {
+        /** Records older than this many days are purged; 0 disables the cleanup. */
+        private int retentionDays = 7;
+        private String cleanupCron = "0 17 3 * * *";
     }
 
     @Data

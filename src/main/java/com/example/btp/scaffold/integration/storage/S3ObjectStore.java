@@ -7,6 +7,7 @@ import com.example.btp.scaffold.integration.btp.BtpBindings;
 import com.example.btp.scaffold.integration.btp.CredentialUtils;
 import com.example.btp.scaffold.integration.btp.ServiceBinding;
 import jakarta.annotation.PreDestroy;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -34,17 +35,13 @@ import java.util.Optional;
 @Slf4j
 @Component
 @Profile("!local")
+@RequiredArgsConstructor
 public class S3ObjectStore implements ObjectStore {
 
     private final BtpBindings bindings;
     private final BtpProperties properties;
     private volatile S3Client client;
     private volatile String bucket;
-
-    public S3ObjectStore(BtpBindings bindings, BtpProperties properties) {
-        this.bindings = bindings;
-        this.properties = properties;
-    }
 
     @Override
     public void put(String key, byte[] content, String contentType) {

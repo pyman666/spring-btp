@@ -1,5 +1,7 @@
 package com.example.btp.scaffold.business.model;
 
+import com.example.btp.scaffold.business.entity.DocumentRecordEntity;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
@@ -20,5 +22,19 @@ public record ExtractionResult(
 
     public ExtractionResult {
         raw = raw == null ? Map.of() : raw;
+    }
+
+    /** Rebuilds the extraction view from a persisted record, used when a retry resumes after parsing. */
+    public static ExtractionResult from(DocumentRecordEntity entity) {
+        return new ExtractionResult(
+                entity.getParserProvider(),
+                entity.getDocumentNumber(),
+                entity.getDocumentType(),
+                entity.getSupplierName(),
+                entity.getDocumentDate(),
+                entity.getTotalAmount(),
+                entity.getCurrency(),
+                entity.getSummary(),
+                Map.of());
     }
 }

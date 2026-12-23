@@ -8,6 +8,7 @@ import com.example.btp.scaffold.integration.btp.CredentialUtils.OAuthEndpoint;
 import com.example.btp.scaffold.integration.btp.OAuthTokenClient;
 import com.example.btp.scaffold.integration.credential.CredentialProvider;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
@@ -26,6 +27,7 @@ import java.util.Map;
 @Slf4j
 @Component
 @Profile("!local")
+@RequiredArgsConstructor
 public class GraphMailNotifier implements MailNotifier {
 
     private final BtpProperties properties;
@@ -34,25 +36,17 @@ public class GraphMailNotifier implements MailNotifier {
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
 
-    public GraphMailNotifier(BtpProperties properties,
-                             CredentialProvider credentialProvider,
-                             OAuthTokenClient tokenClient,
-                             ObjectMapper objectMapper,
-                             RestClient.Builder restClientBuilder) {
-        this.properties = properties;
-        this.credentialProvider = credentialProvider;
-        this.tokenClient = tokenClient;
-        this.objectMapper = objectMapper;
-        this.restClient = restClientBuilder.build();
-    }
-
     @Override
     public void send(String recipient, String subject, String body) {
         Map<String, Object> credential = credentialProvider.getCredential(
                 properties.getCredentialStore().getGraphCredentialName());
         String tenantId = CredentialUtils.text(credential, "tenantId", "tenant_id", "tenant");
-        String clientId = CredentialUtils.text(credential, "clientId", "client_id", "appId");
-        String clientSecret = CredentialUtils.text(credential, "clientSecret", "client_secret", "secret");
+        String clientId = CredentialUtils.firstNonBlank(
+                CredentialUtils.text(credential, "clientId", "client_id", "appId"),
+                CredentialUtils.text(credential, "username"));
+        String clientSecret = CredentialUtils.firstNonBlank(
+                CredentialUtils.text(credential, "clientSecret", "client_secret", "secret"),
+                CredentialUtils.text(credential, "password"));
         String sender = CredentialUtils.firstNonBlank(properties.getGraph().getSender(),
                 CredentialUtils.text(credential, "sender", "from", "username", "email"));
         if (tenantId == null || clientId == null || clientSecret == null || sender == null) {

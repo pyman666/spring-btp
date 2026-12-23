@@ -4,8 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -18,19 +16,14 @@ import java.util.Optional;
  * Parses {@code VCAP_SERVICES} once and resolves service bindings by instance name or label.
  * <p>
  * Never assume index {@code [0]}: a subaccount can bind multiple instances of the same service.
+ * The cloud bean is created by {@code CloudBindingConfig}; tests construct it from parsed bindings.
  */
-@Component
-@Profile("!local")
 public class BtpBindings {
 
     private static final Logger log = LoggerFactory.getLogger(BtpBindings.class);
 
     private final List<ServiceBinding> allBindings;
     private final Map<String, List<ServiceBinding>> byLabel;
-
-    public BtpBindings(ObjectMapper objectMapper) {
-        this(parse(System.getenv("VCAP_SERVICES"), objectMapper));
-    }
 
     public BtpBindings(List<ServiceBinding> bindings) {
         this.allBindings = List.copyOf(bindings);
